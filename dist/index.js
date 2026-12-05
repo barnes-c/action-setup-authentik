@@ -255,9 +255,12 @@ async function configure(inputs, envFile, composeFilePath) {
 }
 /**
  * Split `image:tag` on the last colon, so a registry port stays part of the image.
+ * A digest (`image:tag@sha256:…`) stays with the tag, since compose builds the
+ * reference as `${AUTHENTIK_IMAGE}:${AUTHENTIK_TAG}`.
  */
 function splitImageReference(reference) {
-    const index = reference.lastIndexOf(":");
+    const digest = reference.indexOf("@");
+    const index = reference.lastIndexOf(":", digest === -1 ? reference.length : digest);
     return { image: reference.slice(0, index), tag: reference.slice(index + 1) };
 }
 
